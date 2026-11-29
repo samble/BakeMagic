@@ -30,6 +30,17 @@ def test_health(client: TestClient):
     assert client.get("/health").json() == {"status": "ok"}
 
 
+def test_liveness_does_not_touch_the_database(client: TestClient):
+    from app.db import get_session
+    from app.main import app
+
+    def no_database():
+        raise AssertionError("liveness must not open a database session")
+
+    app.dependency_overrides[get_session] = no_database
+    assert client.get("/health/live").json() == {"status": "ok"}
+
+
 def test_product_crud(client: TestClient):
     product = make_product(client)
     assert product["price"] == "24.50"

@@ -260,3 +260,15 @@ New prompts are appended automatically by `.claude/hooks/log_prompt.py`, a
 ### 2026-11-28 07:12 EST · session `a522608d`
 
 > add a make target to run the app via docker
+
+### 2026-11-29 06:18 EST · session `a522608d`
+
+> is the docker build ready to deploy to an aws ecs instance
+
+### 2026-11-29 06:22 EST · session `a522608d`
+
+> fix 1 and 2 in code. for 3 and 4 add a make target aws-docker-build to build the image with pinned base images and for graviton arch
+
+### 2026-11-29 06:31 EST · session `a522608d`
+
+> commit

@@ -18,6 +18,7 @@ Run `make` to list them all. The common ones:
 | `make test` | backend tests, frontend lint and type check, then a smoke test against the real API and a production frontend build |
 | `make docker-build` | build one image with the API and the built frontend, tagged `bakemagic:<commit>` and `bakemagic:latest` |
 | `make docker-run` | build the image, run its migrations, then serve it on http://localhost:8080 against the local Postgres (host networking, Linux); `DOCKER_PORT=` and `DOCKER_DATABASE_URL=` override |
+| `make aws-docker-build` | build the image for AWS Graviton (`linux/arm64`) on base images pinned by digest, tagged `bakemagic:<commit>-arm64`; needs QEMU emulation on an x86 machine. `make aws-base-digests` prints current digests for refreshing the pins |
 
 Seed data lives in `seed/`, a separate Alembic environment (`alembic -n seed ...`) with its own `alembic_seed_version` table, so `make migrate` never inserts data. The seed keeps the original row ids, so it expects those ids to be free; `alembic -n seed downgrade base` removes the seeded rows again.
 
@@ -63,6 +64,7 @@ uv run fastapi dev app/main.py
 
 - Interactive docs: http://127.0.0.1:8000/docs
 - Health check (includes a database round trip): http://127.0.0.1:8000/health
+- Liveness check (no database; use this for load balancer and container health checks): http://127.0.0.1:8000/health/live
 
 ## Lint
 
@@ -147,7 +149,7 @@ The tests run against an in-memory SQLite database, so they need no server.
 
 ```
 app/
-  main.py          FastAPI app and /health
+  main.py          FastAPI app, /health and /health/live
   config.py        settings (pydantic-settings, reads .env)
   db.py            engine and per-request session dependency
   models.py        SQLModel tables and request/response schemas

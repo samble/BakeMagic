@@ -24,3 +24,10 @@ def health(session: SessionDep):
     except Exception as exc:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Database unavailable") from exc
     return {"status": "ok"}
+
+
+@app.get("/health/live", tags=["health"])
+def live():
+    """Liveness only, no database: for load balancer and container health checks, so a
+    database outage doesn't get every task marked unhealthy and replaced."""
+    return {"status": "ok"}
