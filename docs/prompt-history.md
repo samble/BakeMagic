@@ -272,3 +272,31 @@ New prompts are appended automatically by `.claude/hooks/log_prompt.py`, a
 ### 2026-11-29 06:31 EST · session `a522608d`
 
 > commit
+
+### 2026-11-29 06:32 EST · session `a522608d`
+
+> merge
+
+### 2026-11-29 06:34 EST · session `a522608d`
+
+> can i make a postgres rds instance to deploy to with my current aws account
+
+### 2026-11-29 06:37 EST · session `a522608d`
+
+> run the checks
+
+### 2026-11-29 06:46 EST · session `a522608d`
+
+> upgrade local postgres to 18
+
+### 2026-11-29 06:49 EST · session `a522608d`
+
+> getting back to rds, make a new version 18 instance
+
+### 2026-11-29 06:55 EST · session `a522608d`
+
+> keep the resources. for 1 build the connection string, for 2 just restart tasks after rotation
+
+### 2026-11-29 06:57 EST · session `a522608d`
+
+> commit

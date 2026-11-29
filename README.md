@@ -37,7 +37,7 @@ cp .env.example .env          # then set DATABASE_URL
 
 ### Postgres
 
-Either start the bundled container:
+Use PostgreSQL 18, the version the AWS deployment (RDS) runs. Either start the bundled container:
 
 ```bash
 docker compose up -d
@@ -104,6 +104,8 @@ make docker-build
 docker run -p 8000:8000 -e DATABASE_URL=postgresql+psycopg://user:pass@host:5432/bakemagic bakemagic
 docker run --rm -e DATABASE_URL=... bakemagic alembic upgrade head   # migrations, as a separate step
 ```
+
+On AWS the database is RDS for PostgreSQL 18 (`bakemagic-db` in `us-east-2`), and the app gets its connection as parts rather than a URL: `DB_HOST` as a plain environment variable, `DB_USER` and `DB_PASSWORD` from the RDS-managed secret (`username`/`password` keys), and TLS required by default (see `.env.example`). RDS rotates that password every 7 days; running tasks keep the old one, so **restart the ECS tasks after each rotation** (`aws ecs update-service --cluster <cluster> --service <service> --force-new-deployment`) to pick up the new value.
 
 `src/api.ts` holds hand-written TypeScript types that mirror `app/models.py`; update both together.
 

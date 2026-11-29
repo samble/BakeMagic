@@ -1,7 +1,7 @@
 # Local Postgres for development: `docker compose up -d`
 services:
   db:
-    image: postgres:17
+    image: postgres:18  # matches the RDS engine version
     environment:
       POSTGRES_USER: bakemagic
       POSTGRES_PASSWORD: bakemagic
@@ -9,7 +9,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U bakemagic"]
       interval: 5s
