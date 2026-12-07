@@ -8,9 +8,10 @@ schema to be migrated to head first.
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import pool
 
 from app.config import get_settings
+from app.engine import create_db_engine
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -67,11 +68,9 @@ def run_migrations_online() -> None:
     and associate a connection with the context.
 
     """
-    connectable = engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
-    )
+    # The app's engine factory, so credentials come from the same place (incl. a
+    # Secrets Manager secret on AWS).
+    connectable = create_db_engine(get_settings(), poolclass=pool.NullPool)
 
     with connectable.connect() as connection:
         context.configure(

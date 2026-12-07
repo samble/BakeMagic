@@ -12,6 +12,7 @@ dependencies = [
     "psycopg[binary]>=3.3",
     "pydantic[email]>=2.14",
     "pydantic-settings>=2.16",
+    "boto3>=1.44",
 ]
 
 [dependency-groups]

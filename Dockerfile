@@ -24,8 +24,10 @@ FROM ${PYTHON_IMAGE}
 COPY --from=uv /uv /uvx /bin/
 
 # Precompile bytecode for faster startup; copy (not hardlink) from the cache mount;
-# leave out the dev dependency group (pytest, ruff, ...).
+# leave out the dev dependency group (pytest, ruff, ...). Allow Python a slow start while
+# compiling: an arm64 build on an amd64 machine runs under emulation (uv's default is 60s).
 ENV UV_COMPILE_BYTECODE=1 \
+    UV_COMPILE_BYTECODE_TIMEOUT=600 \
     UV_LINK_MODE=copy \
     UV_NO_DEV=1
 

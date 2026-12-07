@@ -2,13 +2,14 @@ from collections.abc import Iterator
 from typing import Annotated
 
 from fastapi import Depends, Path
-from sqlmodel import Session, create_engine
+from sqlmodel import Session
 
 from app.config import get_settings
+from app.engine import create_db_engine
 from app.models import INT32_MAX
 
 settings = get_settings()
-engine = create_engine(settings.database_url, echo=settings.sql_echo, pool_pre_ping=True)
+engine = create_db_engine(settings, echo=settings.sql_echo, pool_pre_ping=True)
 
 
 def get_session() -> Iterator[Session]:

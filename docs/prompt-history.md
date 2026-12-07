@@ -300,3 +300,39 @@ New prompts are appended automatically by `.claude/hooks/log_prompt.py`, a
 ### 2026-11-29 06:57 EST · session `a522608d`
 
 > commit
+
+### 2026-11-29 07:33 EST · session `a522608d`
+
+> merge
+
+### 2026-12-01 05:27 EST · session `e2af0177`
+
+> list aws resources
+
+### 2026-12-01 05:29 EST · session `e2af0177`
+
+> yes
+
+### 2026-12-01 18:17 EST · session `e2af0177`
+
+> change the app to get db password from secrets manager on each connection open, and add an aws teardown command. also add an aws-seed-db make command
+
+### 2026-12-07 12:45 EST · session `e2af0177`
+
+> status
+
+### 2026-12-07 12:47 EST · session `e2af0177`
+
+> 1
+
+### 2026-12-07 13:01 EST · session `e2af0177`
+
+> make aws-seed-db
+
+### 2026-12-07 13:02 EST · session `e2af0177`
+
+> show progress
+
+### 2026-12-07 13:06 EST · session `e2af0177`
+
+> yes commit everything including the prompts and push

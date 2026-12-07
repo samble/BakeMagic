@@ -19,6 +19,11 @@ Run `make` to list them all. The common ones:
 | `make docker-build` | build one image with the API and the built frontend, tagged `bakemagic:<commit>` and `bakemagic:latest` |
 | `make docker-run` | build the image, run its migrations, then serve it on http://localhost:8080 against the local Postgres (host networking, Linux); `DOCKER_PORT=` and `DOCKER_DATABASE_URL=` override |
 | `make aws-docker-build` | build the image for AWS Graviton (`linux/arm64`) on base images pinned by digest, tagged `bakemagic:<commit>-arm64`; needs QEMU emulation on an x86 machine. `make aws-base-digests` prints current digests for refreshing the pins |
+| `make aws-setup` | create or update the AWS pieces (ECR repo, log group, IAM roles, ECS cluster) and open port 8000 to this machine's IP (`ALLOWED_CIDR=` overrides); safe to re-run |
+| `make aws-deploy` | build and push the arm64 image, run migrations in a one-off task, then roll the ECS service onto it and print the app's address |
+| `make aws-seed-db` | load the sample data into the AWS database, with the deployed image (expects those ids free, as `make seed-db`) |
+| `make aws-url` / `make aws-restart` | print the app's current address / restart its tasks on the same image |
+| `make aws-teardown` | delete everything `aws-setup` and `aws-deploy` made; keeps the database (asks first; `YES=1` skips the prompt) |
 
 Seed data lives in `seed/`, a separate Alembic environment (`alembic -n seed ...`) with its own `alembic_seed_version` table, so `make migrate` never inserts data. The seed keeps the original row ids, so it expects those ids to be free; `alembic -n seed downgrade base` removes the seeded rows again.
 
@@ -105,7 +110,9 @@ docker run -p 8000:8000 -e DATABASE_URL=postgresql+psycopg://user:pass@host:5432
 docker run --rm -e DATABASE_URL=... bakemagic alembic upgrade head   # migrations, as a separate step
 ```
 
-On AWS the database is RDS for PostgreSQL 18 (`bakemagic-db` in `us-east-2`), and the app gets its connection as parts rather than a URL: `DB_HOST` as a plain environment variable, `DB_USER` and `DB_PASSWORD` from the RDS-managed secret (`username`/`password` keys), and TLS required by default (see `.env.example`). RDS rotates that password every 7 days; running tasks keep the old one, so **restart the ECS tasks after each rotation** (`aws ecs update-service --cluster <cluster> --service <service> --force-new-deployment`) to pick up the new value.
+On AWS (`infra/aws.sh`, driven by the `aws-*` make targets) the app runs as one Fargate task (arm64) in ECS cluster `bakemagic` in `us-east-2`, with no load balancer: it serves plain HTTP on port 8000 of the task's public IP, which changes on every deploy (`make aws-url`). The app has no login, so the security group admits only the IP that ran `make aws-setup`; widen `ALLOWED_CIDR` deliberately.
+
+The database is RDS for PostgreSQL 18 (`bakemagic-db`), and the app gets its connection as parts rather than a URL: `DB_HOST` as a plain environment variable, TLS required by default, and `DB_SECRET_ARN` naming the RDS-managed secret (`username`/`password` keys). The app reads that secret through its task role on every new connection (`app/engine.py`), so the 7-day password rotation needs no restart (see `.env.example`).
 
 `src/api.ts` holds hand-written TypeScript types that mirror `app/models.py`; update both together.
 

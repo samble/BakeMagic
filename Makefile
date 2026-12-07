@@ -23,7 +23,8 @@ AWS_UV_IMAGE ?= ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb
 DOCKER_RUN := $(DOCKER) run --rm --init --network host -e DATABASE_URL=$(DOCKER_DATABASE_URL)
 
 .PHONY: help sync frontend-install setup dev dev-backend dev-frontend migrate db-reset seed-db \
-	test test-backend test-frontend test-smoke lint docker-build docker-run aws-docker-build aws-base-digests
+	test test-backend test-frontend test-smoke lint docker-build docker-run aws-docker-build aws-base-digests \
+	aws-setup aws-push aws-deploy aws-seed-db aws-restart aws-url aws-teardown
 
 help: ## List the available commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  \033[36m%-17s\033[0m %s\n", $$1, $$2}'
@@ -107,3 +108,26 @@ aws-base-digests: ## Print the current digests of the base images, to refresh th
 	@for ref in $(foreach i,$(AWS_PYTHON_IMAGE) $(AWS_NODE_IMAGE) $(AWS_UV_IMAGE),$(firstword $(subst @, ,$(i)))); do \
 		echo "$$ref@$$($(DOCKER) buildx imagetools inspect $$ref | awk '/^Digest:/ {print $$2}')"; \
 	 done
+
+# ---------- AWS (ECS on Fargate; see infra/aws.sh) ----------
+
+aws-setup: ## Create/update the ECR repo, log group, IAM roles, ECS cluster and firewall rule (ALLOWED_CIDR=)
+	infra/aws.sh setup
+
+aws-push: aws-docker-build ## Build the arm64 image and push it to ECR
+	infra/aws.sh push $(AWS_TAG)
+
+aws-deploy: aws-push ## Push, run migrations, then roll the ECS service onto the new image
+	infra/aws.sh deploy $(AWS_TAG)
+
+aws-seed-db: ## Load the sample data in seed/ into the AWS database (run after aws-deploy; expects those ids free)
+	infra/aws.sh seed
+
+aws-restart: ## Restart the ECS tasks on the same image
+	infra/aws.sh restart
+
+aws-url: ## Print the app's current public address
+	infra/aws.sh url
+
+aws-teardown: ## Delete the ECS service/cluster, ECR repo, logs and IAM roles; keeps the database (asks first; YES=1 skips)
+	YES=$(YES) infra/aws.sh teardown
